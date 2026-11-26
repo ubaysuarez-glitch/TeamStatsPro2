@@ -1,0 +1,733 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeamStats Pro</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0d1117;
+    color: #ffffff;
+}
+
+header {
+    padding: 25px;
+    background: #161b22;
+    border-bottom: 2px solid #22c55e;
+}
+
+h1 {
+    color: #22c55e;
+    margin: 0;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px;
+    background: #161b22;
+}
+
+button {
+    background: #22c55e;
+    color: #07150d;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover { background: #16a34a; }
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+section { display: none; }
+section.activa { display: block; }
+
+.tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+    gap: 15px;
+}
+
+.tarjeta {
+    background: #161b22;
+    border: 1px solid #30363d;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.numero {
+    color: #22c55e;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+form {
+    background: #161b22;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    color: #b8c2ce;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0 12px;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    background: #0d1117;
+    color: white;
+    font-size: 16px;
+}
+
+.tabla {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #161b22;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #30363d;
+    white-space: nowrap;
+}
+
+th { color: #22c55e; }
+
+.nota {
+    color: #4ade80;
+    font-weight: bold;
+}
+
+.eliminar {
+    background: #b91c1c;
+    color: white;
+}
+
+.aviso {
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    color: #8b949e;
+    padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>TEAMSTATS PRO</h1>
+    <p>Gestión y rendimiento futbolístico</p>
+</header>
+
+<nav>
+    <button onclick="abrir('inicio')">Inicio</button>
+    <button onclick="abrir('plantilla')">Plantilla</button>
+    <button onclick="abrir('partidos')">Partidos</button>
+    <button onclick="abrir('rendimiento')">Rendimiento</button>
+    <button onclick="abrir('estadisticas')">Estadísticas</button>
+</nav>
+
+<main>
+
+<section id="inicio" class="activa">
+    <h2>Panel de control</h2>
+
+    <div class="tarjetas">
+        <div class="tarjeta">
+            <div class="numero" id="totalJugadores">0</div>
+            Jugadores
+        </div>
+        <div class="tarjeta">
+            <div class="numero" id="totalPartidos">0</div>
+            Partidos
+        </div>
+        <div class="tarjeta">
+            <div class="numero" id="totalGoles">0</div>
+            Goles del equipo
+        </div>
+        <div class="tarjeta">
+            <div class="numero" id="notaEquipo">--</div>
+            Nota media
+        </div>
+    </div>
+
+    <h2>Jugadores mejor valorados</h2>
+    <div id="ranking" class="tabla"></div>
+</section>
+
+<section id="plantilla">
+    <h2>Gestión de plantilla</h2>
+
+    <form id="formJugador">
+        <label>Nombre del jugador</label>
+        <input id="nombre" required maxlength="80">
+
+        <label>Dorsal</label>
+        <input id="dorsal" type="number" min="1" max="99" required>
+
+        <label>Posición</label>
+        <select id="posicion">
+            <option>Portero</option>
+            <option>Defensa</option>
+            <option>Centrocampista</option>
+            <option>Delantero</option>
+        </select>
+
+        <button type="submit">Añadir jugador</button>
+    </form>
+
+    <div id="listaJugadores" class="tabla"></div>
+</section>
+
+<section id="partidos">
+    <h2>Registrar partido</h2>
+
+    <form id="formPartido">
+        <label>Equipo rival</label>
+        <input id="rival" required maxlength="80">
+
+        <label>Fecha</label>
+        <input id="fecha" type="date" required>
+
+        <label>Competición</label>
+        <input id="competicion" placeholder="Liga, Copa, Amistoso..." required>
+
+        <label>Duración del partido</label>
+        <input id="duracion" type="number" min="1" max="150" value="90" required>
+
+        <label>Goles a favor</label>
+        <input id="favor" type="number" min="0" max="99" value="0" required>
+
+        <label>Goles en contra</label>
+        <input id="contra" type="number" min="0" max="99" value="0" required>
+
+        <button type="submit">Guardar partido</button>
+    </form>
+
+    <div id="listaPartidos" class="tabla"></div>
+</section>
+
+<section id="rendimiento">
+    <h2>Estadísticas individuales por partido</h2>
+
+    <form id="formRendimiento">
+
+        <label>Seleccionar partido</label>
+        <select id="partidoElegido" required></select>
+
+        <label>Seleccionar jugador</label>
+        <select id="jugadorElegido" required></select>
+
+        <label>Minutos jugados</label>
+        <input id="minutos" type="number" min="0" max="150" value="90" required>
+
+        <div id="camposRendimiento"></div>
+
+        <label>
+            <input id="porteriaCero" type="checkbox" style="width:auto">
+            Portería a cero durante su participación
+        </label>
+
+        <p class="aviso">
+            Si ya existe un registro de este jugador en el partido,
+            se actualizará.
+        </p>
+
+        <button type="submit">Calcular nota y guardar</button>
+    </form>
+
+    <div id="resultadoNota"></div>
+    <div id="historial" class="tabla"></div>
+</section>
+
+<section id="estadisticas">
+    <h2>Estadísticas de temporada</h2>
+
+    <div id="tablaEstadisticas" class="tabla"></div>
+
+    <h2>Copias de seguridad</h2>
+
+    <button onclick="exportar()">Guardar copia de seguridad</button>
+
+    <label>Restaurar copia de seguridad</label>
+    <input type="file" id="archivoCopia" accept=".json">
+
+    <p class="aviso">
+        Los datos se guardan en este navegador.
+        Descarga una copia para evitar perderlos.
+    </p>
+</section>
+
+</main>
+
+<footer>TeamStats Pro · Gestión deportiva</footer>
+
+<script>
+
+const CLAVE = "teamstats_pro_v1";
+
+let datos = { jugadores: [], partidos: [], registros: [] };
+
+try {
+    const guardados = localStorage.getItem(CLAVE);
+    if (guardados) datos = JSON.parse(guardados);
+} catch (error) {
+    alert("No se pudieron recuperar los datos guardados.");
+}
+
+const $ = id => document.getElementById(id);
+const valor = id => $(id).value.trim();
+const numero = id => Number($(id).value);
+const idNuevo = () => crypto.randomUUID();
+
+const escapar = texto => String(texto ?? "").replace(
+    /[&<>"']/g,
+    c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]
+);
+
+const campos = [
+    ["goles", "Goles"],
+    ["asistencias", "Asistencias"],
+    ["paradas", "Paradas"],
+    ["penaltis", "Penaltis detenidos"],
+    ["recuperaciones", "Recuperaciones"],
+    ["entradas", "Entradas exitosas"],
+    ["amarillas", "Tarjetas amarillas"],
+    ["rojas", "Tarjetas rojas"],
+    ["fallados", "Penaltis fallados"],
+    ["errores", "Errores que provocan gol"],
+    ["propia", "Goles en propia puerta"],
+    ["encajados", "Goles encajados mientras jugaba"]
+];
+
+$("camposRendimiento").innerHTML = campos.map(
+    ([id, texto]) =>
+    `<label>${texto}</label>
+    <input id="${id}" type="number" min="0"
+    max="99" value="0" required>`
+).join("");
+
+function guardar() {
+    try {
+        localStorage.setItem(CLAVE, JSON.stringify(datos));
+    } catch (error) {
+        alert("No se pudieron guardar los datos. Descarga una copia.");
+    }
+    actualizar();
+}
+
+function abrir(id) {
+    document.querySelectorAll("section").forEach(
+        s => s.classList.remove("activa")
+    );
+    $(id).classList.add("activa");
+}
+
+function tabla(id, columnas, filas) {
+    $(id).innerHTML = filas.length
+        ? `<table><thead><tr>${columnas.map(
+            c => `<th>${c}</th>`
+          ).join("")}</tr></thead><tbody>${filas.join("")}</tbody></table>`
+        : "<p class='aviso'>Todavía no hay datos registrados.</p>";
+}
+
+$("formJugador").onsubmit = e => {
+    e.preventDefault();
+
+    if (!valor("nombre")) return;
+
+    if (datos.jugadores.some(j => j.dorsal === numero("dorsal"))) {
+        alert("Este dorsal ya está registrado.");
+        return;
+    }
+
+    datos.jugadores.push({
+        id: idNuevo(),
+        nombre: valor("nombre"),
+        dorsal: numero("dorsal"),
+        posicion: valor("posicion")
+    });
+
+    guardar();
+    e.target.reset();
+};
+
+$("formPartido").onsubmit = e => {
+    e.preventDefault();
+
+    datos.partidos.push({
+        id: idNuevo(),
+        rival: valor("rival"),
+        fecha: valor("fecha"),
+        competicion: valor("competicion"),
+        duracion: numero("duracion"),
+        favor: numero("favor"),
+        contra: numero("contra")
+    });
+
+    guardar();
+    e.target.reset();
+};
+
+function calcularNota(jugador, r) {
+
+    if (r.minutos === 0) return null;
+
+    const valorGol = {
+        Portero: 1.5,
+        Defensa: 1.5,
+        Centrocampista: 1.2,
+        Delantero: 1.0
+    };
+
+    let nota = 6;
+
+    nota += r.goles * valorGol[jugador.posicion];
+    nota += r.asistencias * 0.8;
+    nota += Math.min(r.recuperaciones * 0.1, 1.5);
+    nota += Math.min(r.entradas * 0.15, 1.5);
+
+    nota -= r.amarillas * 0.3;
+    nota -= r.rojas * 1.5;
+    nota -= r.fallados * 0.8;
+    nota -= r.errores;
+    nota -= r.propia * 1.2;
+
+    if (jugador.posicion === "Portero") {
+        nota += Math.min(r.paradas * 0.25, 2.5);
+        nota += r.penaltis * 1.5;
+        nota -= r.encajados * 0.35;
+    }
+
+    if (["Portero", "Defensa"].includes(jugador.posicion)) {
+        if (r.porteriaCero && r.minutos >= 60 && r.encajados === 0) {
+            nota += 0.8;
+        }
+    }
+
+    return Math.round(Math.max(0, Math.min(10, nota)) * 100) / 100;
+}
+
+$("formRendimiento").onsubmit = e => {
+    e.preventDefault();
+
+    const jugador = datos.jugadores.find(
+        j => j.id === valor("jugadorElegido")
+    );
+
+    const partido = datos.partidos.find(
+        p => p.id === valor("partidoElegido")
+    );
+
+    if (!jugador || !partido) {
+        alert("Primero registra jugadores y partidos.");
+        return;
+    }
+
+    const r = {
+        jugador: jugador.id,
+        partido: partido.id,
+        minutos: numero("minutos"),
+        porteriaCero: $("porteriaCero").checked
+    };
+
+    campos.forEach(([id]) => r[id] = numero(id));
+
+    if (r.minutos > partido.duracion) {
+        alert("Los minutos superan la duración del partido.");
+        return;
+    }
+
+    if (r.minutos === 0 && campos.some(([id]) => r[id] > 0)) {
+        alert("Un jugador sin minutos no puede registrar acciones.");
+        return;
+    }
+
+    const otrosGoles = datos.registros
+        .filter(x => x.partido === partido.id && x.jugador !== jugador.id)
+        .reduce((s,x) => s + x.goles, 0);
+
+    if (otrosGoles + r.goles > partido.favor) {
+        alert("Los goles individuales superan los goles del equipo.");
+        return;
+    }
+
+    r.nota = calcularNota(jugador, r);
+
+    datos.registros = datos.registros.filter(
+        x => !(x.jugador === r.jugador && x.partido === r.partido)
+    );
+
+    datos.registros.push(r);
+
+    guardar();
+
+    $("resultadoNota").innerHTML =
+        `<div class="tarjeta">
+        <h3>${escapar(jugador.nombre)}</h3>
+        <div class="numero">${r.nota === null ? "S/C" : r.nota.toFixed(2)}</div>
+        Valoración del partido
+        </div>`;
+};
+
+function estadisticasJugador(jugador) {
+
+    const registros = datos.registros.filter(
+        r => r.jugador === jugador.id && r.minutos > 0
+    );
+
+    const suma = campo => registros.reduce(
+        (total, r) => total + (Number(r[campo]) || 0), 0
+    );
+
+    const pj = registros.length;
+    const minutos = suma("minutos");
+    const goles = suma("goles");
+
+    return {
+        ...jugador,
+        pj,
+        minutos,
+        goles,
+        asistencias: suma("asistencias"),
+        paradas: suma("paradas"),
+        mediaGoles: pj ? goles / pj : 0,
+        mediaMinutos: pj ? minutos / pj : 0,
+        goles90: minutos ? goles * 90 / minutos : 0,
+        nota: pj ? suma("nota") / pj : null
+    };
+}
+
+function borrarJugador(id) {
+    if (!confirm("¿Eliminar el jugador y todas sus estadísticas?")) return;
+
+    datos.jugadores = datos.jugadores.filter(j => j.id !== id);
+    datos.registros = datos.registros.filter(r => r.jugador !== id);
+    guardar();
+}
+
+function borrarPartido(id) {
+    if (!confirm("¿Eliminar el partido y sus estadísticas?")) return;
+
+    datos.partidos = datos.partidos.filter(p => p.id !== id);
+    datos.registros = datos.registros.filter(r => r.partido !== id);
+    guardar();
+}
+
+function actualizar() {
+
+    $("totalJugadores").textContent = datos.jugadores.length;
+    $("totalPartidos").textContent = datos.partidos.length;
+
+    $("totalGoles").textContent = datos.partidos.reduce(
+        (s, p) => s + p.favor, 0
+    );
+
+    const notas = datos.registros.filter(r => r.nota !== null);
+
+    $("notaEquipo").textContent = notas.length
+        ? (notas.reduce((s,r) => s + r.nota, 0) / notas.length).toFixed(2)
+        : "--";
+
+    tabla("listaJugadores",
+        ["Dorsal", "Jugador", "Posición", "Acciones"],
+        datos.jugadores.map(j =>
+            `<tr>
+            <td>${j.dorsal}</td>
+            <td>${escapar(j.nombre)}</td>
+            <td>${escapar(j.posicion)}</td>
+            <td><button class="eliminar"
+            onclick="borrarJugador('${j.id}')">Eliminar</button></td>
+            </tr>`
+        )
+    );
+
+    tabla("listaPartidos",
+        ["Fecha", "Rival", "Competición", "Resultado", "Acciones"],
+        datos.partidos.map(p =>
+            `<tr>
+            <td>${escapar(p.fecha)}</td>
+            <td>${escapar(p.rival)}</td>
+            <td>${escapar(p.competicion)}</td>
+            <td>${p.favor} - ${p.contra}</td>
+            <td><button class="eliminar"
+            onclick="borrarPartido('${p.id}')">Eliminar</button></td>
+            </tr>`
+        )
+    );
+
+    const jugadorAnterior = $("jugadorElegido").value;
+    const partidoAnterior = $("partidoElegido").value;
+
+    $("jugadorElegido").innerHTML =
+        datos.jugadores.map(j =>
+            `<option value="${j.id}">${j.dorsal} - ${escapar(j.nombre)}</option>`
+        ).join("");
+
+    $("partidoElegido").innerHTML =
+        datos.partidos.map(p =>
+            `<option value="${p.id}">${escapar(p.fecha)} - ${escapar(p.rival)}</option>`
+        ).join("");
+
+    if (datos.jugadores.some(j => j.id === jugadorAnterior)) {
+        $("jugadorElegido").value = jugadorAnterior;
+    }
+
+    if (datos.partidos.some(p => p.id === partidoAnterior)) {
+        $("partidoElegido").value = partidoAnterior;
+    }
+
+    const estadisticas = datos.jugadores.map(estadisticasJugador)
+        .sort((a,b) => (b.nota ?? -1) - (a.nota ?? -1));
+
+    tabla("tablaEstadisticas",
+        ["Jugador", "PJ", "Minutos", "Goles", "Asist.", "Paradas",
+        "Goles/PJ", "Min/PJ", "Goles/90", "Nota"],
+        estadisticas.map(j =>
+            `<tr>
+            <td>${escapar(j.nombre)}</td>
+            <td>${j.pj}</td>
+            <td>${j.minutos}</td>
+            <td>${j.goles}</td>
+            <td>${j.asistencias}</td>
+            <td>${j.paradas}</td>
+            <td>${j.mediaGoles.toFixed(2)}</td>
+            <td>${j.mediaMinutos.toFixed(1)}</td>
+            <td>${j.goles90.toFixed(2)}</td>
+            <td class="nota">${j.nota === null ? "--" : j.nota.toFixed(2)}</td>
+            </tr>`
+        )
+    );
+
+    tabla("ranking",
+        ["Puesto", "Jugador", "Posición", "Nota media"],
+        estadisticas.filter(j => j.nota !== null).slice(0, 10).map((j,i) =>
+            `<tr>
+            <td>${i+1}</td>
+            <td>${escapar(j.nombre)}</td>
+            <td>${escapar(j.posicion)}</td>
+            <td class="nota">${j.nota.toFixed(2)}</td>
+            </tr>`
+        )
+    );
+
+    tabla("historial",
+        ["Jugador", "Partido", "Minutos", "Goles", "Asistencias", "Nota"],
+        datos.registros.map(r => {
+            const j = datos.jugadores.find(x => x.id === r.jugador);
+            const p = datos.partidos.find(x => x.id === r.partido);
+
+            return `<tr>
+            <td>${escapar(j?.nombre)}</td>
+            <td>${escapar(p?.rival)}</td>
+            <td>${r.minutos}</td>
+            <td>${r.goles}</td>
+            <td>${r.asistencias}</td>
+            <td class="nota">${r.nota === null ? "S/C" : r.nota.toFixed(2)}</td>
+            </tr>`;
+        })
+    );
+}
+
+function exportar() {
+    const archivo = new Blob(
+        [JSON.stringify(datos, null, 2)],
+        {type: "application/json"}
+    );
+
+    const url = URL.createObjectURL(archivo);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "TeamStatsPro_copia.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$("archivoCopia").onchange = async e => {
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+
+    try {
+        const copia = JSON.parse(await archivo.text());
+        const idValido = id => typeof id === "string" &&
+            /^[a-f0-9-]{36}$/i.test(id);
+
+        if (!Array.isArray(copia.jugadores) ||
+            !Array.isArray(copia.partidos) ||
+            !Array.isArray(copia.registros)) {
+            throw new Error("Formato incorrecto");
+        }
+
+        if (!copia.jugadores.every(j =>
+            idValido(j.id) && typeof j.nombre === "string" &&
+            Number.isInteger(j.dorsal) && j.dorsal >= 1 &&
+            j.dorsal <= 99 &&
+            ["Portero","Defensa","Centrocampista","Delantero"].includes(j.posicion)
+        )) throw new Error("Jugadores incorrectos");
+
+        if (!copia.partidos.every(p =>
+            idValido(p.id) &&
+            [p.favor,p.contra,p.duracion].every(
+                n => Number.isInteger(n) && n >= 0
+            ) && p.duracion > 0
+        )) throw new Error("Partidos incorrectos");
+
+        if (!copia.registros.every(r =>
+            copia.jugadores.some(j => j.id === r.jugador) &&
+            copia.partidos.some(p => p.id === r.partido &&
+                r.minutos <= p.duracion) &&
+            Number.isInteger(r.minutos) && r.minutos >= 0 &&
+            campos.every(([id]) =>
+                Number.isInteger(r[id]) && r[id] >= 0
+            ) &&
+            (r.nota === null ||
+                (Number.isFinite(r.nota) && r.nota >= 0 && r.nota <= 10))
+        )) throw new Error("Registros incorrectos");
+
+        if (confirm("¿Sustituir los datos actuales por esta copia?")) {
+            datos = copia;
+            guardar();
+        }
+    } catch (error) {
+        alert("La copia de seguridad no es válida.");
+    }
+
+    e.target.value = "";
+};
+
+actualizar();
+
+</script>
+</body>
+</html>
+
